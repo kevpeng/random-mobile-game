@@ -1811,7 +1811,8 @@ button {
   background: rgba(238, 228, 218, 0.35);
 }
 .merge__tile {
-  transition: transform 0.12s ease-out;
+  transition: transform 0.08s ease-out;
+  will-change: transform;
   z-index: 1;
 }
 .merge__tile--gone {
@@ -1828,10 +1829,15 @@ button {
   background: #3c3a32;
 }
 .merge__v--fresh {
-  animation: pop 0.18s var(--spring) 0.1s backwards;
+  animation: merge-new 0.09s ease-out;
 }
 .merge__v--merged {
-  animation: merge-pop 0.18s ease-out 0.1s backwards;
+  animation: merge-pop 0.12s ease-out 0.05s;
+}
+@keyframes merge-new {
+  from {
+    transform: scale(0.7);
+  }
 }
 @keyframes merge-pop {
   50% {
