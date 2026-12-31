@@ -73,11 +73,6 @@ export function SortMenu(props: { onClose: () => void }) {
         </div>
         <h2>Settings</h2>
         <FeedbackToggles />
-        <h2>How to play</h2>
-        <p class="rules">
-          Sort the balls so every tube holds one colour. Tap a tube to pick up its top balls, then tap another tube to
-          drop them — only onto the same colour or into an empty tube.
-        </p>
       </div>
     </div>
   );

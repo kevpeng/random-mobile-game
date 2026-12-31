@@ -1,3 +1,4 @@
+import { HowTo } from '../../shared/HowTo';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { GoBackButton } from '../../shared/GoBackButton';
@@ -126,7 +127,10 @@ export function SortGame() {
   return (
     <div class="app">
       <header class="top">
-        <BackButton />
+        <div class="top__left">
+          <BackButton />
+          <HowTo game="sort" />
+        </div>
         <button class="chip" onPointerDown={() => haptic.tap()} onClick={() => (menu.value = true)} aria-label="Menu">
           Sort · {configName(c)} <ChevronDown />
         </button>

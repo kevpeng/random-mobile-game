@@ -149,7 +149,6 @@ export function SudokuGame() {
       store={store}
       name="Sudoku"
       variants={VARIANTS}
-      rules="Fill the grid so every row, column and box holds each digit once. Tap a cell, then a number. Turn on Notes to pencil in candidates. Mini is 6×6."
       onHint={hint}
       toolCount={5}
       tools={

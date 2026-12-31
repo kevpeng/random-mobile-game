@@ -100,7 +100,19 @@ test('Nonogram: drag and tap to the picture', async ({ page }) => {
   await open(page, 'Nonogram');
   const { puzzle } = await saved<{ size: number; solution: number[] }, number[]>(page, 'nonogram');
   await page.screenshot({ path: 'test-results/nonogram.png' });
-  for (const [i, v] of puzzle.solution.entries()) if (v) await page.locator(`.nono__cell[data-i="${i}"]`).click();
+  const cell = (i: number) => page.locator(`.nono__cell[data-i="${i}"]`);
+  // Taps cycle empty → ✕ → shaded → empty.
+  await cell(0).click();
+  await expect(cell(0).locator('.cross')).toHaveCount(1);
+  await cell(0).click();
+  await expect(cell(0)).toHaveClass(/--fill/);
+  await cell(0).click();
+  await expect(cell(0)).not.toHaveClass(/--fill/);
+  for (const [i, v] of puzzle.solution.entries()) {
+    if (!v) continue;
+    await cell(i).click();
+    await cell(i).click();
+  }
   await expect(solved(page)).toBeVisible();
 });
 
@@ -123,4 +135,17 @@ test('Mines: flag, boom, undo and clear the board', async ({ page }) => {
     if (!cls!.includes('--open')) await cell(i).click();
   }
   await expect(solved(page)).toBeVisible();
+});
+
+test('every game has a how-to behind "?"', async ({ page }) => {
+  await page.goto('/');
+  for (const name of ['Queens', 'Sort', 'Duo', 'Trail', 'Sudoku', 'Nonogram', 'Mines', 'Chess', 'Mob']) {
+    await page.locator('.game-card', { hasText: name }).click();
+    await page.getByRole('button', { name: 'How to play' }).click();
+    const card = page.getByRole('dialog', { name: 'How to play' });
+    await expect(card.locator('li').first()).toBeVisible();
+    await card.getByRole('button', { name: 'Got it' }).click();
+    await expect(card).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back' }).click();
+  }
 });

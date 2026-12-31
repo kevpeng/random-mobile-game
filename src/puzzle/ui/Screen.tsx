@@ -1,3 +1,4 @@
+import { HowTo } from '../../shared/HowTo';
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { BackButton } from '../../shared/BackButton';
@@ -24,7 +25,6 @@ export function Screen<P, S>(props: {
   store: Store<P, S>;
   name: string;
   variants: Variant[];
-  rules: string;
   onHint: () => void;
   /** Toolbar buttons between Undo and Hint. */
   tools: ComponentChildren;
@@ -42,7 +42,10 @@ export function Screen<P, S>(props: {
   return (
     <div class="app">
       <header class="top">
-        <BackButton />
+        <div class="top__left">
+          <BackButton />
+          <HowTo game={store.def.id} />
+        </div>
         <button class="chip" onPointerDown={() => haptic.tap()} onClick={() => (menu.value = true)} aria-label="Menu">
           {name} · {title} <ChevronDown />
         </button>
@@ -106,8 +109,6 @@ export function Screen<P, S>(props: {
             </div>
             <h2>Settings</h2>
             <FeedbackToggles />
-            <h2>How to play</h2>
-            <p class="rules">{props.rules}</p>
           </div>
         </div>
       )}

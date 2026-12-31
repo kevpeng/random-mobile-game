@@ -1,3 +1,4 @@
+import { HowTo } from '../../shared/HowTo';
 import { useSignal } from '@preact/signals';
 import { goBack, previous, restoreOrStart, puzzle, settings, timer, won } from '../state/store';
 import { GoBackButton } from '../../shared/GoBackButton';
@@ -17,7 +18,10 @@ export function QueensGame() {
   return (
     <div class="app">
       <header class="top">
-        <BackButton />
+        <div class="top__left">
+          <BackButton />
+          <HowTo game="queens" />
+        </div>
         <button
           class="chip"
           onPointerDown={() => haptic.tap()}
