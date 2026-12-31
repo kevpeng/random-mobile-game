@@ -70,3 +70,28 @@ export const DeadEndIcon = () => (
     <path d="M12 3l3 3-3 3" {...s} />
   </svg>
 );
+
+export const PencilIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" {...s} />
+  </svg>
+);
+
+export const FillIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" />
+  </svg>
+);
+
+export const FlagIcon = () => (
+  <svg viewBox="0 0 24 24" class="flag" aria-hidden="true">
+    <path d="M7 21V4" {...s} />
+    <path d="M7 4l11 4-11 4z" fill="currentColor" />
+  </svg>
+);
+
+export const ShovelIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M14 4l6 6M17 7l-7 7M7 11l6 6-3 3c-2 2-7 1-7 1s-1-5 1-7z" {...s} />
+  </svg>
+);

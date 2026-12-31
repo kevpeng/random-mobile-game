@@ -23,18 +23,18 @@ test('a newer live build triggers one cache reset + reload, never a loop', async
 
 test('force refresh clears caches and reloads', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.game-card')).toHaveCount(3);
+  await expect(page.locator('.game-card')).toHaveCount(8);
   let loads = 0;
   page.on('load', () => loads++);
   await page.getByRole('button', { name: 'Force refresh' }).click();
   await expect.poll(() => loads).toBe(1);
   // Reloaded from the network (the fresh service worker re-caches it) and still works.
-  await expect(page.locator('.game-card')).toHaveCount(3);
+  await expect(page.locator('.game-card')).toHaveCount(8);
 });
 
 test('force refresh keeps the saved copy when the live site is broken', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.game-card')).toHaveCount(3);
+  await expect(page.locator('.game-card')).toHaveCount(8);
   // Wait for the service worker to cache the app.
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).length), { timeout: 15_000 }).toBeGreaterThan(0);
   // The server now serves the raw source (what GitHub's branch deploy publishes).
@@ -52,5 +52,5 @@ test('force refresh keeps the saved copy when the live site is broken', async ({
   await page.waitForTimeout(1000);
   expect(loads).toBe(0);
   expect(await page.evaluate(async () => (await caches.keys()).length)).toBeGreaterThan(0);
-  await expect(page.locator('.game-card')).toHaveCount(3);
+  await expect(page.locator('.game-card')).toHaveCount(8);
 });
