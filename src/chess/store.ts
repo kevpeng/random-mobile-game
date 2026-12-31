@@ -66,19 +66,19 @@ export async function next(to: Level = level.value): Promise<void> {
   batch(() => {
     level.value = to;
     puzzle.value = p;
-    ply.value = 0;
+    // The opponent's first move is already on the board: you start on your turn.
+    ply.value = 1;
     mate.value = null;
     solved.value = false;
     clean.value = true;
     wrong.value = false;
     hintStage.value = 0;
   });
-  openingMove();
 }
 
-/** The opponent's first move is played for you, after a beat. */
-export function openingMove(): void {
-  if (puzzle.value && ply.value === 0) later(500, () => ply.value === 0 && (ply.value = 1));
+/** A game saved before the opponent's first move skips straight past it. */
+export function skipOpening(): void {
+  if (puzzle.value && ply.value === 0) ply.value = 1;
 }
 
 export function tryMove(uci: string): void {

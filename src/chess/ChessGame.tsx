@@ -8,7 +8,7 @@ import { ChevronDown, HintIcon, NewIcon } from '../shared/icons';
 import { FeedbackToggles } from '../shared/Toggles';
 import { ToolButton } from '../shared/ToolButton';
 import { parseMove, piecesAfter, positionAt, solverColor, type Level } from './game';
-import { clean, hint, hintStage, level, mate, next, openingMove, ply, puzzle, solved, solvedCount, streak, tryMove, wrong } from './store';
+import { clean, hint, hintStage, level, mate, next, ply, puzzle, skipOpening, solved, solvedCount, streak, tryMove, wrong } from './store';
 
 const LEVELS: { id: Level; name: string; blurb: string }[] = [
   { id: 'easy', name: 'Easy', blurb: 'under 1100' },
@@ -167,7 +167,7 @@ export function ChessGame() {
   const menu = useSignal(false);
   useEffect(() => {
     if (!puzzle.value) void next();
-    else openingMove();
+    else skipOpening();
   }, []);
   const p = puzzle.value;
   const side = p && solverColor(p) === 'w' ? 'White' : 'Black';
@@ -177,9 +177,7 @@ export function ChessGame() {
       ? clean.value
         ? 'Solved!'
         : 'Solved'
-      : ply.value === 0
-        ? 'Watch the last move…'
-        : `${side} to move${p?.[4] ? ' and mate' : ''}`;
+      : `${side} to move${p?.[4] ? ' and mate' : ''}`;
   return (
     <div class="app">
       <header class="top">
