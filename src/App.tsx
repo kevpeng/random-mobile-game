@@ -1,3 +1,4 @@
+import { ChessGame } from './chess/ChessGame';
 import { Home } from './Home';
 import { QueensGame } from './queens/ui/QueensGame';
 import { route } from './shared/settings';
@@ -36,6 +37,8 @@ export function App() {
       return <NonogramGame />;
     case 'mines':
       return <MinesGame />;
+    case 'chess':
+      return <ChessGame />;
     default:
       return <Home />;
   }

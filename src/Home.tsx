@@ -82,6 +82,14 @@ function MinesArt() {
   );
 }
 
+function ChessArt() {
+  return (
+    <div class="art art--chess">
+      <span>♞{'\uFE0E'}</span>
+    </div>
+  );
+}
+
 const GAMES: { id: Route; name: string; blurb: string; Art: () => preact.JSX.Element }[] = [
   { id: 'queens', name: 'Queens', blurb: 'One crown per row, column and colour.', Art: QueensArt },
   { id: 'sort', name: 'Sort', blurb: 'Stack every colour into its own tube.', Art: SortArt },
@@ -90,6 +98,7 @@ const GAMES: { id: Route; name: string; blurb: string; Art: () => preact.JSX.Ele
   { id: 'sudoku', name: 'Sudoku', blurb: 'The classic, from 6×6 to hard.', Art: SudokuArt },
   { id: 'nonogram', name: 'Nonogram', blurb: 'Use the numbers to reveal a picture.', Art: NonogramArt },
   { id: 'mines', name: 'Mines', blurb: 'Minesweeper with no guessing.', Art: MinesArt },
+  { id: 'chess', name: 'Chess', blurb: 'Find the winning move.', Art: ChessArt },
   { id: 'mob', name: 'Mob', blurb: 'Multiply your army and topple the tower.', Art: MobCardArt },
 ];
 

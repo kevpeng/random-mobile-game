@@ -849,7 +849,7 @@ button {
 }
 .home__list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   max-width: 560px;
   width: 100%;
@@ -864,7 +864,7 @@ button {
   align-items: center;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 8px 10px;
+  padding: 12px 4px 10px;
   text-align: center;
   background: var(--surface);
   border-radius: 20px;
@@ -877,7 +877,7 @@ button {
 }
 .game-card b {
   display: block;
-  font-size: 17px;
+  font-size: 15px;
   letter-spacing: -0.02em;
 }
 .game-card small {
@@ -1306,6 +1306,88 @@ button {
 }
 .art--nono span.on {
   background: #8b5cf6;
+}
+
+/* ---- chess ---- */
+.chess-wrap {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.chess__status {
+  font-weight: 800;
+  font-size: 18px;
+}
+.chess__status--wrong {
+  color: var(--bad);
+}
+.chess__meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.chess {
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 0;
+}
+.chess__square {
+  background: #eedab6;
+  font-size: calc(var(--size) / 8 * 0.82);
+  line-height: 1;
+}
+.chess__square--dark {
+  background: #b58863;
+}
+.chess__square--last {
+  box-shadow: inset 0 0 0 100px rgba(250, 204, 21, 0.45);
+}
+.chess__square--sel {
+  box-shadow: inset 0 0 0 100px rgba(34, 197, 94, 0.55);
+}
+.chess__square--target::after {
+  content: '';
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(20, 80, 40, 0.45);
+}
+.chess__piece {
+  pointer-events: none;
+}
+.chess__piece--w {
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000;
+}
+.chess__piece--b {
+  color: #111;
+}
+.chess__promo {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+.chess__promo .btn {
+  width: 64px;
+  font-size: 34px;
+}
+.art--chess {
+  display: grid;
+  place-items: center;
+  background: #b58863;
+  border: 2px solid var(--edge);
+  border-radius: 10px;
+  color: #111;
+  font-size: 42px;
+  line-height: 1;
 }
 
 /* ---- mob ---- */

@@ -10,6 +10,7 @@ Snappy, installable mobile games:
 - **Sudoku** — Mini 6×6, or Easy / Medium / Hard 9×9, with notes.
 - **Nonogram** — 5×5, 10×10 or 15×15, always solvable line by line.
 - **Mines** — Minesweeper on boards that never need a guess.
+- **Chess** — 3,200 puzzles from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), in four rating bands, bundled with the app. Refresh the set with `npm run assets:chess` (needs `curl` and `zstd`).
 
 Duo, Trail, Sudoku, Nonogram and Mines share their timer, undo, hint and save logic (`src/puzzle/`). Every puzzle is generated on the device with exactly one solution, so it all works offline.
 

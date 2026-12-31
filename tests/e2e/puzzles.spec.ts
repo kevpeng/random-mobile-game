@@ -14,8 +14,10 @@ const solved = (page: Page) => page.getByRole('dialog', { name: 'Solved' });
 
 test('home lists every game', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.game-card')).toHaveCount(8);
+  await expect(page.locator('.game-card')).toHaveCount(9);
   await page.screenshot({ path: 'test-results/home.png' });
+  // All nine fit on a phone without scrolling.
+  expect(await page.locator('.home__list').evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
 });
 
 test('Duo: tap to solve, undo, hint', async ({ page }) => {
