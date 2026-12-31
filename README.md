@@ -5,6 +5,14 @@ Snappy, installable mobile games:
 - **Queens** — place one crown in every row, column and colour region, with no two crowns touching (diagonals included).
 - **Mob** — multiply your army through gates and topple the enemy tower.
 - **Sort** — sort coloured balls so each tube holds one colour. Presets from Easy to Expert, or a custom number of colours (3–12) and tube height (3–6).
+- **Duo** — fill a 6×6 or 8×8 grid with suns and moons: balanced rows and columns, never three alike, = and × links. Always solvable without guessing.
+- **Trail** — drag one path through every cell (5×5 to 7×7), passing the numbers in order.
+- **Sudoku** — Mini 6×6, or Easy / Medium / Hard 9×9, with notes.
+- **Nonogram** — 5×5, 10×10 or 15×15, always solvable line by line.
+- **Mines** — Minesweeper on boards that never need a guess.
+- **Chess** — 3,200 puzzles from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), in four rating bands, bundled with the app. Refresh the set with `npm run assets:chess` (needs `curl` and `zstd`).
+
+Duo, Trail, Sudoku, Nonogram and Mines share their timer, undo, hint and save logic (`src/puzzle/`). Every puzzle is generated on the device with exactly one solution, so it all works offline.
 
 Play: https://kevpeng.github.io/random-mobile-game/ — on iPhone, open in Safari → Share → **Add to Home Screen** for full-screen, offline play.
 
@@ -32,7 +40,7 @@ A Mob Control-style shooter on a faux-3D lane (WebGL2, no libraries). Your canno
 
 ## Timers and haptics
 
-Both games have a timer that starts on your first move, pauses while the app or game is in the background, and stops when you win (Sort also stops it on the out-of-moves screen). Best times are kept per board size / difficulty.
+The puzzle games have a timer that starts on your first move, pauses while the app or game is in the background, and stops when you win (Sort also stops it on the out-of-moves screen). Best times are kept per board size / difficulty.
 
 Haptics on iPhone need **iOS 18+** with **Settings → Sounds & Haptics → System Haptics** on. Safari only allows one light tick per tap, played during the tap's click (or as the finger lifts after a drag); Android gets full vibration patterns. On iPhone, the menu has a **Haptics check** row to see which timing your device accepts.
 

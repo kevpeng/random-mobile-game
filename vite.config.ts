@@ -37,7 +37,7 @@ export default defineConfig({
       manifest: {
         name: 'Puzzles',
         short_name: 'Puzzles',
-        description: 'Queens and colour sort puzzles.',
+        description: 'Offline puzzle games: Queens, Sort, Duo, Trail, Sudoku, Nonogram, Mines, Chess and Mob.',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f6f3ee',

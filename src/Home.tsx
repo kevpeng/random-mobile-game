@@ -1,4 +1,5 @@
 import { MobCardArt } from './mob/ui/art';
+import { Moon, Sun } from './puzzle/ui/DuoGame';
 import { haptic } from './shared/haptics';
 import { route, type Route } from './shared/settings';
 import { checkForUpdate, forceRefresh, liveCommit, updateStatus, type UpdateStatus } from './shared/update';
@@ -31,9 +32,73 @@ function SortArt() {
   );
 }
 
+function DuoArt() {
+  return (
+    <div class="art art--duo">
+      {[1, 2, 2, 1].map((v, i) => (
+        <span key={i}>{v === 1 ? <Sun /> : <Moon />}</span>
+      ))}
+    </div>
+  );
+}
+
+function TrailArt() {
+  return (
+    <svg class="art art--trail" viewBox="0 0 4 4" aria-hidden="true">
+      <polyline points=".6,.6 3.4,.6 3.4,2 .6,2 .6,3.4 3.4,3.4" />
+      <circle cx=".6" cy=".6" r=".45" />
+      <circle cx="3.4" cy="3.4" r=".45" />
+    </svg>
+  );
+}
+
+function SudokuArt() {
+  return (
+    <div class="art art--sudoku">
+      {[5, '', 3, '', 7, '', 1, '', 9].map((v, i) => (
+        <span key={i}>{v}</span>
+      ))}
+    </div>
+  );
+}
+
+function NonogramArt() {
+  return (
+    <div class="art art--nono">
+      {[0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0].map((v, i) => (
+        <span key={i} class={v ? 'on' : ''} />
+      ))}
+    </div>
+  );
+}
+
+function MinesArt() {
+  return (
+    <div class="art art--sudoku">
+      {['1', '⚑', '1', '1', '2', '2', '', '1', '⚑'].map((v, i) => (
+        <span key={i}>{v}</span>
+      ))}
+    </div>
+  );
+}
+
+function ChessArt() {
+  return (
+    <div class="art art--chess">
+      <span>♞{'\uFE0E'}</span>
+    </div>
+  );
+}
+
 const GAMES: { id: Route; name: string; blurb: string; Art: () => preact.JSX.Element }[] = [
   { id: 'queens', name: 'Queens', blurb: 'One crown per row, column and colour.', Art: QueensArt },
   { id: 'sort', name: 'Sort', blurb: 'Stack every colour into its own tube.', Art: SortArt },
+  { id: 'duo', name: 'Duo', blurb: 'Balance suns and moons.', Art: DuoArt },
+  { id: 'trail', name: 'Trail', blurb: 'Drag one path through every cell.', Art: TrailArt },
+  { id: 'sudoku', name: 'Sudoku', blurb: 'The classic, from 6×6 to hard.', Art: SudokuArt },
+  { id: 'nonogram', name: 'Nonogram', blurb: 'Use the numbers to reveal a picture.', Art: NonogramArt },
+  { id: 'mines', name: 'Mines', blurb: 'Minesweeper with no guessing.', Art: MinesArt },
+  { id: 'chess', name: 'Chess', blurb: 'Find the winning move.', Art: ChessArt },
   { id: 'mob', name: 'Mob', blurb: 'Multiply your army and topple the tower.', Art: MobCardArt },
 ];
 

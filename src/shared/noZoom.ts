@@ -13,7 +13,10 @@
  * Because :active styles depend on the native touch, pressed elements get an
  * `is-pressed` class while a finger is down.
  */
-const SCROLLABLE = '.sheet';
+const SCROLLABLE = '.sheet, .home__list';
+
+/** The home list only counts when the games don't all fit. */
+const scrolls = (el: Element | null) => !!el && (el.matches('.sheet') || el.scrollHeight > el.clientHeight);
 const DOUBLE_TAP_MS = 500;
 const MOVE_SLOP = 10;
 
@@ -42,7 +45,7 @@ export function preventZoom(): void {
     'touchstart',
     (e) => {
       const el = e.target instanceof Element ? e.target : null;
-      const inScroller = !!el?.closest(SCROLLABLE);
+      const inScroller = scrolls(el?.closest(SCROLLABLE) ?? null);
       const quick = e.timeStamp - lastEnd < DOUBLE_TAP_MS;
       // Own the touch unless it's a single finger in a scroller (so it can scroll).
       const owned = e.touches.length > 1 || !inScroller || quick;

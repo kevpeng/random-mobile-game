@@ -9,10 +9,12 @@
     "preview": "vite preview --host",
     "test": "vitest run",
     "e2e": "playwright test",
+    "assets:chess": "curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | node scripts/build-chess.mjs",
     "assets:mob": "node scripts/build-mob-assets.mjs"
   },
   "dependencies": {
     "@preact/signals": "^2.11.2",
+    "chess.js": "^1.4.0",
     "preact": "^10.29.8"
   },
   "devDependencies": {
