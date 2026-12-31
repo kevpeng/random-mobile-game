@@ -14,9 +14,9 @@ const solved = (page: Page) => page.getByRole('dialog', { name: 'Solved' });
 
 test('home lists every game', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.game-card')).toHaveCount(9);
+  await expect(page.locator('.game-card')).toHaveCount(16);
   await page.screenshot({ path: 'test-results/home.png' });
-  // All nine fit on a phone without scrolling.
+  // All sixteen fit on a phone without scrolling.
   expect(await page.locator('.home__list').evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
 });
 
@@ -139,7 +139,7 @@ test('Mines: flag, boom, undo and clear the board', async ({ page }) => {
 
 test('every game has a how-to behind "?"', async ({ page }) => {
   await page.goto('/');
-  for (const name of ['Queens', 'Sort', 'Duo', 'Trail', 'Sudoku', 'Nonogram', 'Mines', 'Chess', 'Mob']) {
+  for (const name of ['Queens', 'Sort', 'Duo', 'Trail', 'Sudoku', 'Nonogram', 'Mines', 'Chess', 'Bridges', 'Loop', 'Calc', 'Link', '2048', 'Words', 'FreeCell', 'Mob']) {
     await page.locator('.game-card', { hasText: name }).click();
     await page.getByRole('button', { name: 'How to play' }).click();
     const card = page.getByRole('dialog', { name: 'How to play' });

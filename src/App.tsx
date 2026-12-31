@@ -1,4 +1,11 @@
 import { ChessGame } from './chess/ChessGame';
+import { MergeGame } from './merge/MergeGame';
+import { BridgesGame } from './puzzle/ui/BridgesGame';
+import { LoopGame } from './puzzle/ui/LoopGame';
+import { CalcGame } from './puzzle/ui/CalcGame';
+import { LinkGame } from './puzzle/ui/LinkGame';
+import { FreecellGame } from './puzzle/ui/FreecellGame';
+import { WordsGame } from './words/WordsGame';
 import { Home } from './Home';
 import { QueensGame } from './queens/ui/QueensGame';
 import { route } from './shared/settings';
@@ -39,6 +46,20 @@ export function App() {
       return <MinesGame />;
     case 'chess':
       return <ChessGame />;
+    case 'bridges':
+      return <BridgesGame />;
+    case 'loop':
+      return <LoopGame />;
+    case 'calc':
+      return <CalcGame />;
+    case 'link':
+      return <LinkGame />;
+    case 'freecell':
+      return <FreecellGame />;
+    case 'merge':
+      return <MergeGame />;
+    case 'words':
+      return <WordsGame />;
     default:
       return <Home />;
   }

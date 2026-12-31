@@ -21,7 +21,7 @@ export function neighbours(n: number, i: number): number[] {
 }
 
 /** A random path through every cell: a snake, shuffled with "backbite" moves. */
-function randomPath(n: number, rand: () => number): number[] {
+export function randomPath(n: number, rand: () => number): number[] {
   const path: number[] = [];
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) path.push(r * n + (r % 2 ? n - 1 - c : c));
   for (let step = 0; step < n * n * n * 8; step++) {

@@ -90,6 +90,68 @@ function ChessArt() {
   );
 }
 
+const Art = (props: { children: preact.ComponentChildren; class?: string }) => (
+  <svg class={`art art--svg ${props.class ?? ''}`} viewBox="0 0 60 60" aria-hidden="true">
+    {props.children}
+  </svg>
+);
+const BridgesArt = () => (
+  <Art>
+    <path d="M14 14H46M14 14V46M43 14V46M49 14V46" stroke="currentColor" stroke-width="3" />
+    {[[14, 14], [46, 14], [14, 46], [46, 46]].map(([x, y]) => (
+      <circle key={`${x}${y}`} cx={x} cy={y} r="9" fill="var(--surface)" stroke="currentColor" stroke-width="3" />
+    ))}
+  </Art>
+);
+const LoopArt = () => (
+  <Art>
+    <path d="M12 12H48V30H30V48H12Z" fill="none" stroke="#10b981" stroke-width="6" stroke-linejoin="round" />
+    {[12, 30, 48].flatMap((x) => [12, 30, 48].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="3" fill="currentColor" />))}
+  </Art>
+);
+const CalcArt = () => (
+  <Art>
+    <path d="M6 6H54V54H6ZM30 6V54M30 30H54" fill="none" stroke="currentColor" stroke-width="3" />
+    <text x="18" y="38" class="art__big">×</text>
+    <text x="42" y="25" class="art__big">+</text>
+    <text x="42" y="49" class="art__big">÷</text>
+  </Art>
+);
+const LinkArt = () => (
+  <Art>
+    <path d="M14 14V46H34" fill="none" stroke="var(--c0)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M30 14H46V46" fill="none" stroke="var(--c6)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+    {[[14, 14, 0], [34, 46, 0], [30, 14, 6], [46, 46, 6]].map(([x, y, c]) => (
+      <circle key={`${x}${y}`} cx={x} cy={y} r="8" fill={`var(--c${c})`} />
+    ))}
+  </Art>
+);
+const FreecellArt = () => (
+  <Art>
+    <rect x="8" y="10" width="28" height="40" rx="5" fill="var(--surface)" stroke="currentColor" stroke-width="2" transform="rotate(-10 22 30)" />
+    <rect x="24" y="12" width="28" height="40" rx="5" fill="#fff" stroke="#1d1b18" stroke-width="2" />
+    <text x="38" y="34" class="art__big" style={{ fill: '#dc2626' }}>♥︎</text>
+  </Art>
+);
+const MergeArt = () => (
+  <Art>
+    {[['#eee4da', 6, 6], ['#f2b179', 32, 6], ['#f65e3b', 6, 32], ['#edc22e', 32, 32]].map(([fill, x, y]) => (
+      <rect key={fill} x={x} y={y} width="22" height="22" rx="4" fill={String(fill)} />
+    ))}
+    <text x="30" y="31" class="art__big" style={{ fill: '#1d1b18', fontSize: '15px' }}>2048</text>
+  </Art>
+);
+const WordsArt = () => (
+  <Art>
+    {['#16a34a', '#eab308', '#6b7280'].map((fill, i) => (
+      <rect key={fill} x={3 + i * 19} y="21" width="16" height="18" rx="3" fill={fill} />
+    ))}
+    {['A', 'B', 'C'].map((letter, i) => (
+      <text key={letter} x={11 + i * 19} y="31" class="art__big" style={{ fill: '#fff', fontSize: '12px' }}>{letter}</text>
+    ))}
+  </Art>
+);
+
 const GAMES: { id: Route; name: string; blurb: string; Art: () => preact.JSX.Element }[] = [
   { id: 'queens', name: 'Queens', blurb: 'One crown per row, column and colour.', Art: QueensArt },
   { id: 'sort', name: 'Sort', blurb: 'Stack every colour into its own tube.', Art: SortArt },
@@ -99,6 +161,13 @@ const GAMES: { id: Route; name: string; blurb: string; Art: () => preact.JSX.Ele
   { id: 'nonogram', name: 'Nonogram', blurb: 'Use the numbers to reveal a picture.', Art: NonogramArt },
   { id: 'mines', name: 'Mines', blurb: 'Minesweeper with no guessing.', Art: MinesArt },
   { id: 'chess', name: 'Chess', blurb: 'Find the winning move.', Art: ChessArt },
+  { id: 'bridges', name: 'Bridges', blurb: 'Join the islands.', Art: BridgesArt },
+  { id: 'loop', name: 'Loop', blurb: 'One loop from number clues.', Art: LoopArt },
+  { id: 'calc', name: 'Calc', blurb: 'Make each cage add up.', Art: CalcArt },
+  { id: 'link', name: 'Link', blurb: 'Connect the colours.', Art: LinkArt },
+  { id: 'merge', name: '2048', blurb: 'Slide and merge.', Art: MergeArt },
+  { id: 'words', name: 'Words', blurb: 'Five letters, six tries.', Art: WordsArt },
+  { id: 'freecell', name: 'FreeCell', blurb: 'Solitaire you can always win.', Art: FreecellArt },
   { id: 'mob', name: 'Mob', blurb: 'Multiply your army and topple the tower.', Art: MobCardArt },
 ];
 

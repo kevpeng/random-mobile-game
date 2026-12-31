@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals';
 import { haptic } from './haptics';
 
-export type HowToId = 'queens' | 'sort' | 'mob' | 'duo' | 'trail' | 'sudoku' | 'nonogram' | 'mines' | 'chess';
+export type HowToId = 'queens' | 'sort' | 'mob' | 'duo' | 'trail' | 'sudoku' | 'nonogram' | 'mines' | 'chess' | 'bridges' | 'loop' | 'calc' | 'link' | 'freecell' | 'merge' | 'words';
 
 export const HOW_TO: Record<HowToId, { goal: string; steps: string[] }> = {
   queens: {
@@ -74,10 +74,69 @@ export const HOW_TO: Record<HowToId, { goal: string; steps: string[] }> = {
       'No guessing needed: logic always finds the next safe square.',
     ],
   },
+  bridges: {
+    goal: 'Connect all the islands with bridges.',
+    steps: [
+      'Each island needs exactly as many bridges as its number.',
+      'Bridges run straight across or down, one or two per pair, and never cross.',
+      'Every island must end up connected to every other.',
+      'Drag from an island toward a neighbour, or tap between them. Again for two, once more to remove.',
+    ],
+  },
+  loop: {
+    goal: 'Draw a single closed loop along the dotted grid.',
+    steps: [
+      'A number says how many sides of that square the loop uses.',
+      'The loop never branches or crosses itself.',
+      'Tap between two dots for a line, again for ✕ (no line), again to clear.',
+    ],
+  },
+  calc: {
+    goal: 'Fill the grid so no row or column repeats a digit.',
+    steps: [
+      'Use 1 up to the size of the grid.',
+      'Each outlined cage must make its target: 6× means the digits multiply to 6.',
+      'For − and ÷, work from the larger digit. A digit may repeat inside a cage if not in the same line.',
+      'Tap a square, then a number.',
+    ],
+  },
+  link: {
+    goal: 'Join each pair of dots and fill every square.',
+    steps: [
+      'Drag from a dot to its twin of the same colour.',
+      'Paths cannot cross: drawing over one cuts it.',
+      'Drag back to shorten a path. Every square must be used.',
+    ],
+  },
+  freecell: {
+    goal: 'Move all 52 cards to the four home piles, ace to king.',
+    steps: [
+      'Stack cards in columns from high to low, alternating red and black.',
+      'Each free cell top left holds one card.',
+      'Drag cards, or tap one to send it somewhere useful.',
+      'Longer stacks move when enough cells and columns are empty. Every deal can be won.',
+    ],
+  },
+  merge: {
+    goal: 'Slide the tiles to build the 2048 tile.',
+    steps: [
+      'Swipe to push every tile one way.',
+      'Two equal tiles that meet become one with their sum.',
+      'A new tile appears after each move. The game ends when nothing can move.',
+    ],
+  },
+  words: {
+    goal: 'Guess the five-letter word in six tries.',
+    steps: [
+      'Type a word and press Enter.',
+      'Green: right letter, right place. Yellow: in the word, wrong place. Grey: not in it.',
+      'Solve words in a row to build your streak.',
+    ],
+  },
   chess: {
     goal: 'Find the best move in a real game position.',
     steps: [
-      'Your opponent moves first, then it is your turn.',
+      'The highlighted squares show the move your opponent just made. It is your turn.',
       'Drag a piece, or tap it and then tap a square.',
       'A puzzle can take several moves. Any checkmate counts when mate is the goal.',
       'Hint shows the piece, then the square.',
