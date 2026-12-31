@@ -1,3 +1,4 @@
+import { HowTo } from '../../shared/HowTo';
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { BackButton } from '../../shared/BackButton';
@@ -296,7 +297,10 @@ export function MobGame() {
       </div>
 
       <header class="top mob__top">
-        <BackButton />
+        <div class="top__left">
+          <BackButton />
+          <HowTo game="mob" />
+        </div>
         <div class="chip mob__chip">{mode.value === 'endless' && s !== 'menu' ? 'Endless' : `Level ${p.level}`}</div>
         <div class="mob__coins" aria-label={`${p.coins} coins`}>
           <Coin /> {p.coins}

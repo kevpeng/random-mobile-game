@@ -45,13 +45,6 @@ export function Menu(props: { onClose: () => void }) {
           />
         )}
         <FeedbackToggles />
-        <h2>How to play</h2>
-        <p class="rules">
-          Place one crown in every row, column and colour region. Crowns can't touch each other — not even
-          diagonally. {hard
-            ? 'Hard mode: tap to place or remove a crown — no ✕ marks.'
-            : 'Tap once for ✕, twice for a crown. Drag to mark many ✕s at once.'}
-        </p>
       </div>
     </div>
   );

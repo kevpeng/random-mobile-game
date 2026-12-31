@@ -39,6 +39,8 @@
   --tube-edge: rgba(29, 27, 24, 0.22);
 
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Height the toolbar takes; board sizes subtract it. */
+  --bar: 96px;
   color-scheme: light dark;
 }
 
@@ -241,7 +243,7 @@ button {
   padding: 8px 12px;
 }
 .board {
-  --size: min(calc(100vw - 24px), calc(100svh - 60px - 96px - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 600px);
+  --size: min(calc(100vw - 24px), calc(100svh - 60px - var(--bar) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 600px);
   width: var(--size);
   height: var(--size);
   display: grid;
@@ -382,6 +384,30 @@ button {
 .tool:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+/* Short phones: a slimmer toolbar leaves the board more room. */
+@media (max-height: 700px) {
+  :root {
+    --bar: 66px;
+  }
+  .toolbar {
+    padding-top: 4px;
+    padding-bottom: 6px;
+  }
+  .tool {
+    gap: 1px;
+    padding: 6px 0 5px;
+    border-radius: 14px;
+  }
+  .tool svg {
+    width: 20px;
+    height: 20px;
+  }
+  .stage {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
 }
 
 /* ---- win ---- */
@@ -1032,7 +1058,7 @@ button {
 }
 .sudoku {
   /* Leaves room below for the number pad (and a fifth toolbar button). */
-  --size: min(calc(100vw - 24px), calc(100svh - 60px - 96px - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 560px);
+  --size: min(calc(100vw - 24px), calc(100svh - 60px - var(--bar) - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 560px);
 }
 .sudoku__cell {
   background: var(--surface);
@@ -1166,7 +1192,7 @@ button {
 /* ---- nonogram ---- */
 .nono {
   --clue: 64px;
-  --size: min(calc(100vw - 24px - var(--clue)), calc(100svh - 60px - 96px - 40px - var(--clue) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 520px);
+  --size: min(calc(100vw - 24px - var(--clue)), calc(100svh - 60px - var(--bar) - 40px - var(--clue) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 520px);
   display: grid;
   grid-template-columns: var(--clue) var(--size);
   grid-template-rows: var(--clue) var(--size);
@@ -1247,46 +1273,98 @@ button {
 /* ---- mines ---- */
 .mines-wrap {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   justify-items: center;
 }
-.mines {
-  --cell: min(calc((100vw - 24px) / var(--w)), calc((100svh - 60px - 96px - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--h)), 44px);
-  width: calc(var(--cell) * var(--w));
-  height: calc(var(--cell) * var(--h));
+/* A dark console with raised tiles: the same in light and dark mode. */
+.board.mines {
+  --cell: min(calc((100vw - 36px) / var(--w)), calc((100svh - 60px - var(--bar) - var(--bar) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--h)), 48px);
+  width: calc(var(--cell) * var(--w) + 12px);
+  height: calc(var(--cell) * var(--h) + 12px);
   grid-template-columns: repeat(var(--w), 1fr);
   grid-template-rows: repeat(var(--h), 1fr);
+  gap: 3px;
+  padding: 6px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #232a44, #141829);
+  box-shadow: 0 14px 34px rgba(20, 24, 41, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .mines__count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #1b2036;
+  color: #c9d2f2;
   font-weight: 700;
-  color: var(--muted);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.mines__cell {
-  background: color-mix(in srgb, #3b82f6 32%, var(--surface));
-  font-size: calc(var(--cell) * 0.55);
-  font-weight: 800;
-  color: var(--fg);
+.mines__count b {
+  color: #fff;
+  font-size: 17px;
 }
-.mines__cell--open {
-  background: var(--surface);
+.mines__count .mine {
+  width: 18px;
+  height: 18px;
+  color: #ff6b81;
 }
-.mines__cell--boom {
-  background: var(--bad);
+.cell.mines__cell {
+  border-radius: 22%;
+  background: linear-gradient(160deg, #7b8cff, #5463d6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+  font-size: calc(var(--cell) * 0.52);
+  font-weight: 900;
+  color: #fff;
+  transition: transform 0.1s var(--spring), filter 0.1s;
+}
+.cell.mines__cell:active:not(.mines__cell--open) {
+  transform: scale(0.9);
+  filter: brightness(1.15);
+}
+.cell.mines__cell--open {
+  background: #2b3250;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  animation: mines-open 0.22s ease-out var(--d) backwards;
+}
+.cell.mines__cell--flag {
+  background: linear-gradient(160deg, #ffd166, #f59e0b);
+}
+.cell.mines__cell--boom {
+  background: linear-gradient(160deg, #ff6b81, #d92d4a);
+  animation: shake 0.4s ease-out;
+}
+@keyframes mines-open {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
 }
 .mines__cell > * {
   pointer-events: none;
 }
 .mines__cell .flag {
+  width: 68%;
+  height: 68%;
+  color: #7a1f12;
+  animation: pop 0.2s var(--spring);
+}
+.mines__cell .mine {
   width: 70%;
   height: 70%;
-  color: var(--bad);
+  color: #ff8fa0;
 }
-.mines__n1 { color: #2563eb; }
-.mines__n2 { color: #15803d; }
-.mines__n3 { color: #dc2626; }
-.mines__n4 { color: #7c3aed; }
-.mines__n5 { color: #c2410c; }
+.mines__cell--boom .mine {
+  color: #fff;
+}
+.mines__n1 { color: #6cc4ff; }
+.mines__n2 { color: #6ee7a0; }
+.mines__n3 { color: #ff8a7a; }
+.mines__n4 { color: #c9a2ff; }
+.mines__n5 { color: #ffc46b; }
+.mines__n6 { color: #5eead4; }
 .mines__boom {
   font-weight: 700;
   color: var(--bad);
@@ -1327,15 +1405,15 @@ button {
   font-weight: 600;
   color: var(--muted);
 }
-.chess {
+.board.chess {
+  position: relative;
+  contain: layout;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
   gap: 0;
 }
 .chess__square {
   background: #eedab6;
-  font-size: calc(var(--size) / 8 * 0.82);
-  line-height: 1;
 }
 .chess__square--dark {
   background: #b58863;
@@ -1354,8 +1432,42 @@ button {
   border-radius: 50%;
   background: rgba(20, 80, 40, 0.45);
 }
-.chess__piece {
+.chess__pieces {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+}
+.chess__piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 12.5%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--size) / 8 * 0.82);
+  line-height: 1;
+  transition: transform 0.22s cubic-bezier(0.25, 0.8, 0.3, 1);
+  will-change: transform;
+}
+.chess__piece i {
+  font-style: normal;
+  transition: scale 0.12s var(--spring);
+}
+/* Held: follows the finger exactly, lifted above it so it stays in sight. */
+.chess__piece--held {
+  z-index: 2;
+  transition: none;
+}
+.chess__piece--held i {
+  scale: 1.6;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35));
+}
+.chess__square--capture {
+  box-shadow: inset 0 0 0 4px rgba(20, 80, 40, 0.55);
+}
+.chess__square--over {
+  box-shadow: inset 0 0 0 100px rgba(34, 197, 94, 0.45);
 }
 .chess__piece--w {
   color: #fff;
@@ -1388,6 +1500,52 @@ button {
   color: #111;
   font-size: 42px;
   line-height: 1;
+}
+
+/* ---- how to play ---- */
+.top__left {
+  justify-self: start;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.help {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.help.is-pressed {
+  transform: scale(0.9);
+}
+.howto__goal {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.howto {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 420px) {
+  .top {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .top .back {
+    width: 36px;
+    height: 36px;
+  }
+  .top .chip {
+    font-size: 14px;
+    padding-left: 10px;
+    padding-right: 8px;
+  }
 }
 
 /* ---- mob ---- */

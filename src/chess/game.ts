@@ -32,3 +32,37 @@ export function judge(p: ChessPuzzle, ply: number, uci: string): 'wrong' | 'righ
   if (uci !== moves[ply]) return 'wrong';
   return ply === moves.length - 1 ? 'solved' : 'right';
 }
+
+export interface Piece {
+  /** Stays with the piece as it moves, so it can slide instead of jumping. */
+  id: string;
+  square: Square;
+  type: 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
+  color: 'w' | 'b';
+}
+
+/** The pieces after these moves, each keeping the id it started with. */
+export function piecesAfter(fen: string, moves: string[]): Piece[] {
+  const chess = new Chess(fen);
+  const at = new Map<Square, Piece>();
+  for (const row of chess.board()) {
+    for (const p of row) if (p) at.set(p.square, { ...p, id: p.square });
+  }
+  const shift = (from: Square, to: Square) => {
+    const p = at.get(from)!;
+    at.delete(from);
+    at.set(to, { ...p, square: to });
+  };
+  for (const uci of moves) {
+    const m = chess.move(parseMove(uci));
+    // En passant takes a pawn that isn't on the landing square.
+    if (m.flags.includes('e')) at.delete(`${m.to[0]}${m.from[1]}` as Square);
+    shift(m.from, m.to);
+    if (m.promotion) at.set(m.to, { ...at.get(m.to)!, type: m.promotion });
+    // Castling moves the rook too.
+    if (m.flags.includes('k')) shift(`h${m.from[1]}` as Square, `f${m.from[1]}` as Square);
+    if (m.flags.includes('q')) shift(`a${m.from[1]}` as Square, `d${m.from[1]}` as Square);
+  }
+  // A stable order, so the pieces' elements are never re-inserted mid-slide.
+  return [...at.values()].sort((a, b) => a.id.localeCompare(b.id));
+}

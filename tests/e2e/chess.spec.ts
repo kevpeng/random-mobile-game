@@ -27,10 +27,18 @@ test('chess: wrong move, hint, solve, then a bundled puzzle offline', async ({ p
   await page.getByRole('button', { name: 'Hint' }).click();
   await sq('b1').click();
   await sq('b8').click();
-  await expect(sq('c8').locator('.chess__piece')).toBeVisible();
+  await expect(page.locator('.chess__piece[data-at="c8"]')).toBeVisible();
   await expect(status).toHaveText('White to move and mate');
-  await sq('b8').click();
-  await sq('c8').click();
+  // The last move is dragged.
+  const middle = async (s: string) => {
+    const b = (await sq(s).boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2] as const;
+  };
+  await page.mouse.move(...(await middle('b8')));
+  await page.mouse.down();
+  await page.mouse.move(...(await middle('c8')), { steps: 8 });
+  await expect(page.locator('.chess__piece--held')).toHaveCount(1);
+  await page.mouse.up();
   await expect(status).toContainText('Solved');
 
   await page.getByRole('button', { name: 'Next' }).click();

@@ -1,7 +1,6 @@
-import { signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
 import { haptic } from '../../shared/haptics';
-import { ClearIcon, Cross, FillIcon } from '../../shared/icons';
+import { ClearIcon, Cross } from '../../shared/icons';
 import { sound } from '../../shared/sound';
 import { ToolButton } from '../../shared/ToolButton';
 import { BLANK, clue, CROSS, FILL, nonogramSolved, type NonogramPuzzle } from '../games/nonogram';
@@ -23,8 +22,7 @@ const VARIANTS = [
   { id: '15', label: '15×15', title: '15×15' },
 ];
 
-/** What a tap puts down: a filled square or a ✕. */
-const brush = signal(FILL);
+const NEXT: Record<number, number> = { [BLANK]: CROSS, [CROSS]: FILL, [FILL]: BLANK };
 
 function Clue(props: { runs: number[]; line: number[] }) {
   const done = clue(props.line).join() === props.runs.join();
@@ -41,7 +39,7 @@ function Board() {
   const p = store.puzzle.value!;
   const s = store.state.value!;
   const n = p.size;
-  // One stroke paints one value over squares that started out like the first.
+  // A tap cycles a square; a drag gives the same change to squares that matched it.
   const drag = useRef<{ id: number; before: number[]; from: number; to: number; rect: DOMRect } | null>(null);
 
   const cellAt = (rect: DOMRect, x: number, y: number) => {
@@ -66,7 +64,7 @@ function Board() {
     if (i < 0) return;
     el.setPointerCapture(e.pointerId);
     const from = s[i];
-    drag.current = { id: e.pointerId, before: s, from, to: from === brush.value ? BLANK : brush.value, rect };
+    drag.current = { id: e.pointerId, before: s, from, to: NEXT[from], rect };
     paint(i);
   };
   const onMove = (e: PointerEvent) => {
@@ -147,20 +145,14 @@ function hint() {
 export function NonogramGame() {
   const p = store.puzzle.value;
   const s = store.state.value;
-  const filling = brush.value === FILL;
   return (
     <Screen
       store={store}
       name="Nonogram"
       variants={VARIANTS}
-      rules="The numbers beside each row and column are the lengths of its runs of filled squares, in order, with at least one gap between runs. Tap or drag to fill. Switch to ✕ to mark squares you know are empty."
       onHint={hint}
-      toolCount={5}
+      toolCount={4}
       tools={
-        <>
-          <ToolButton label={filling ? 'Fill' : 'Mark ✕'} onPress={() => (brush.value = filling ? CROSS : FILL)} disabled={store.won.value}>
-            {filling ? <FillIcon /> : <Cross />}
-          </ToolButton>
           <ToolButton
             label="Clear"
             onPress={() => store.play(s!.map(() => BLANK))}
@@ -168,7 +160,6 @@ export function NonogramGame() {
           >
             <ClearIcon />
           </ToolButton>
-        </>
       }
     >
       {p && s && <Board />}

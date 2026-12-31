@@ -77,12 +77,6 @@ export const PencilIcon = () => (
   </svg>
 );
 
-export const FillIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" />
-  </svg>
-);
-
 export const FlagIcon = () => (
   <svg viewBox="0 0 24 24" class="flag" aria-hidden="true">
     <path d="M7 21V4" {...s} />
@@ -93,5 +87,13 @@ export const FlagIcon = () => (
 export const ShovelIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M14 4l6 6M17 7l-7 7M7 11l6 6-3 3c-2 2-7 1-7 1s-1-5 1-7z" {...s} />
+  </svg>
+);
+
+export const MineIcon = () => (
+  <svg viewBox="0 0 24 24" class="mine" aria-hidden="true">
+    <path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" {...s} />
+    <circle cx="12" cy="12" r="6.5" fill="currentColor" />
+    <circle cx="9.8" cy="9.8" r="1.8" fill="#fff" opacity="0.85" />
   </svg>
 );

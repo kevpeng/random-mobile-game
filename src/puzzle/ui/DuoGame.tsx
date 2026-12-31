@@ -103,7 +103,6 @@ export function DuoGame() {
       store={store}
       name="Duo"
       variants={VARIANTS}
-      rules="Fill every cell with a sun or a moon. Each row and column has the same number of each, and never three alike next to each other. Cells joined by = match; cells joined by × differ. Tap to cycle sun, moon, empty."
       onHint={hint}
       tools={
         <ToolButton

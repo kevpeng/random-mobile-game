@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
 import { haptic } from '../../shared/haptics';
-import { FlagIcon, ShovelIcon } from '../../shared/icons';
+import { FlagIcon, MineIcon, ShovelIcon } from '../../shared/icons';
 import { sound } from '../../shared/sound';
 import { ToolButton } from '../../shared/ToolButton';
 import { around, flood, numberAt, type MinesPuzzle } from '../games/mines';
@@ -104,7 +104,10 @@ function Board() {
 
   return (
     <div class="mines-wrap">
-      <div class="mines__count">{p.mines.length - s.flags.length} mines left</div>
+      <div class="mines__count">
+        <MineIcon />
+        <b>{p.mines.length - s.flags.length}</b> left
+      </div>
       <div
         class="board mines"
         style={{ '--w': p.width, '--h': p.height }}
@@ -120,14 +123,18 @@ function Board() {
             <div
               key={i}
               data-i={i}
-              class={`cell mines__cell${isOpen ? ' mines__cell--open' : ''}${s.boom === i ? ' mines__cell--boom' : ''}`}
+              class={`cell mines__cell${isOpen ? ' mines__cell--open' : ''}${s.boom === i ? ' mines__cell--boom' : ''}${
+                flags.has(i) ? ' mines__cell--flag' : ''
+              }`}
+              // Openings ripple out from the square the board started on.
+              style={{ '--d': `${Math.min(14, Math.abs((i % p.width) - (p.start % p.width)) + Math.abs(Math.floor(i / p.width) - Math.floor(p.start / p.width))) * 18}ms` }}
               onPointerDown={(e) => e.button === 0 && onDown(e, i)}
               onPointerUp={(e) => end(e, true)}
               onPointerLeave={(e) => end(e, false)}
               onPointerCancel={(e) => end(e, false)}
               onContextMenu={() => !isWon && toggleFlag(i)}
             >
-              {flags.has(i) ? <FlagIcon /> : shown ? '●' : n ? <span class={`mines__n${n}`}>{n}</span> : null}
+              {flags.has(i) ? <FlagIcon /> : shown ? <MineIcon /> : n ? <span class={`mines__n${n}`}>{n}</span> : null}
             </div>
           );
         })}
@@ -163,7 +170,6 @@ export function MinesGame() {
       store={store}
       name="Mines"
       variants={VARIANTS}
-      rules="Open every square without a mine. A number counts the mines touching it. Tap to dig, long-press to flag (or switch with the Dig/Flag button). Tap a number whose flags are all placed to open the rest around it. Every board can be solved without guessing."
       onHint={hint}
       toolCount={4}
       tools={

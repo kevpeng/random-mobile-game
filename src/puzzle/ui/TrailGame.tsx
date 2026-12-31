@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals';
 import { useRef } from 'preact/hooks';
 import { ClearIcon } from '../../shared/icons';
 import { haptic } from '../../shared/haptics';
@@ -27,33 +28,44 @@ function feedback() {
   sound.mark();
 }
 
+/** Where the finger has pulled the end of the line to, between two squares. */
+const tip = signal<{ x: number; y: number } | null>(null);
+
+const center = (n: number, i: number) => ({ x: (i % n) + 0.5, y: Math.floor(i / n) + 0.5 });
+
 /**
- * Moves the head toward `cell`: back along the path, or forward in a straight
- * line (so a fast swipe doesn't have to touch every cell).
+ * Pulls the head toward the finger at (x, y), in squares. Past half way to the
+ * next square the head moves on; heading back it gives the square up. The line
+ * is drawn to the finger's position in between, so it never jumps.
  */
-function dragTo(cell: number) {
+function pull(x: number, y: number): void {
   const p = store.puzzle.value!;
-  let path = store.state.value!;
   const n = p.size;
-  if (cell === path[path.length - 2]) {
-    store.set(path.slice(0, -1));
-    feedback();
+  for (let guard = 0; guard < 2 * n; guard++) {
+    const path = store.state.value!;
+    const head = path[path.length - 1];
+    const prev = path[path.length - 2];
+    const at = center(n, head);
+    const dx = x - at.x, dy = y - at.y;
+    const r = Math.floor(head / n), c = head % n;
+    const across = { cell: dx > 0 ? (c < n - 1 ? head + 1 : -1) : c > 0 ? head - 1 : -1, far: Math.abs(dx), h: true };
+    const down = { cell: dy > 0 ? (r < n - 1 ? head + n : -1) : r > 0 ? head - n : -1, far: Math.abs(dy), h: false };
+    // The stronger direction first; if the path can't go there, the other one.
+    const way = (across.far > down.far ? [across, down] : [down, across]).find(
+      (w) => w.far > 0.04 && w.cell >= 0 && (w.cell === prev || canExtend(p, path, w.cell)),
+    );
+    if (!way || store.won.value) {
+      tip.value = null;
+      return;
+    }
+    const back = way.cell === prev;
+    if (way.far > (back ? 0.55 : 0.5)) {
+      store.set(back ? path.slice(0, -1) : [...path, way.cell]);
+      feedback();
+      continue;
+    }
+    tip.value = way.h ? { x: at.x + dx, y: at.y } : { x: at.x, y: at.y + dy };
     return;
-  }
-  const head = path[path.length - 1];
-  const dr = Math.floor(cell / n) - Math.floor(head / n), dc = (cell % n) - (head % n);
-  if (cell === head || (dr && dc)) return;
-  const step = Math.sign(dr) * n + Math.sign(dc);
-  let moved = false;
-  for (let i = head + step; ; i += step) {
-    if (!canExtend(p, path, i)) break;
-    path = [...path, i];
-    moved = true;
-    if (i === cell) break;
-  }
-  if (moved) {
-    store.set(path);
-    feedback();
   }
 }
 
@@ -63,30 +75,26 @@ function Board() {
   const n = p.size;
   const drag = useRef<{ id: number; before: number[]; rect: DOMRect } | null>(null);
 
-  const cellAt = (rect: DOMRect, x: number, y: number, slack: number): number => {
-    const fx = ((x - rect.left) / rect.width) * n, fy = ((y - rect.top) / rect.height) * n;
-    const c = Math.floor(fx), r = Math.floor(fy);
-    if (r < 0 || r >= n || c < 0 || c >= n) return -1;
-    // Ignore the very edges so a slightly wobbly swipe doesn't turn corners.
-    return Math.abs(fx - c - 0.5) > slack || Math.abs(fy - r - 0.5) > slack ? -1 : r * n + c;
-  };
+  const point = (rect: DOMRect, e: PointerEvent) => ({
+    x: ((e.clientX - rect.left) / rect.width) * n,
+    y: ((e.clientY - rect.top) / rect.height) * n,
+  });
 
   const onDown = (e: PointerEvent) => {
     if (drag.current || store.won.value) return;
     const el = e.currentTarget as HTMLElement;
     const rect = el.getBoundingClientRect();
-    const i = cellAt(rect, e.clientX, e.clientY, 0.5);
-    if (i < 0) return;
+    const { x, y } = point(rect, e);
+    if (x < 0 || y < 0 || x >= n || y >= n) return;
     el.setPointerCapture(e.pointerId);
     drag.current = { id: e.pointerId, before: path, rect };
-    const at = path.indexOf(i);
-    if (at >= 0) {
-      // Tapping the path cuts it back to that cell.
-      if (at < path.length - 1) {
-        store.set(path.slice(0, at + 1));
-        feedback();
-      }
-    } else dragTo(i);
+    // Tapping the path cuts it back to that cell.
+    const at = path.indexOf(Math.floor(y) * n + Math.floor(x));
+    if (at >= 0 && at < path.length - 1) {
+      store.set(path.slice(0, at + 1));
+      feedback();
+    }
+    pull(x, y);
   };
 
   const onMove = (e: PointerEvent) => {
@@ -94,21 +102,30 @@ function Board() {
     if (!d || d.id !== e.pointerId) return;
     const events = e.getCoalescedEvents?.() ?? [e];
     for (const ev of events.length ? events : [e]) {
-      const i = cellAt(d.rect, ev.clientX, ev.clientY, 0.42);
-      if (i >= 0 && !store.won.value) dragTo(i);
+      const { x, y } = point(d.rect, ev);
+      pull(x, y);
     }
     if (trailSolved(p, store.state.value!)) onUp(e);
   };
 
   const onUp = (e: PointerEvent) => {
     const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
+    if (!d || e.pointerId !== d.id) return;
     drag.current = null;
+    tip.value = null;
     store.commit(d.before);
   };
 
-  const at = (i: number) => ({ x: (i % n) + 0.5, y: Math.floor(i / n) + 0.5 });
-  const head = at(path[path.length - 1]);
+  const points = path.map((i) => center(n, i));
+  const end = tip.value;
+  if (end) {
+    const last = points[points.length - 1], before = points[points.length - 2];
+    // Pulling back along the last step shortens it instead of adding to it.
+    const retracting = before && (before.x - last.x) * (end.x - last.x) + (before.y - last.y) * (end.y - last.y) > 0;
+    if (retracting) points[points.length - 1] = end;
+    else points.push(end);
+  }
+  const head = end ?? points[points.length - 1];
   return (
     <div
       class={`board trail${store.won.value ? ' trail--won' : ''}`}
@@ -132,12 +149,12 @@ function Board() {
             class={path.includes(i) ? 'trail__cell trail__cell--on' : 'trail__cell'}
           />
         ))}
-        <polyline class="trail__line" points={path.map((i) => `${at(i).x},${at(i).y}`).join(' ')} />
+        <polyline class="trail__line" points={points.map((q) => `${q.x},${q.y}`).join(' ')} />
         <circle class="trail__head" cx={head.x} cy={head.y} r="0.3" />
         {p.stops.map((c, k) => (
           <g key={c} class={`trail__stop${path.includes(c) ? ' trail__stop--on' : ''}`}>
-            <circle cx={at(c).x} cy={at(c).y} r="0.3" />
-            <text x={at(c).x} y={at(c).y}>
+            <circle cx={center(n, c).x} cy={center(n, c).y} r="0.3" />
+            <text x={center(n, c).x} y={center(n, c).y}>
               {k + 1}
             </text>
           </g>
@@ -170,7 +187,6 @@ export function TrailGame() {
       store={store}
       name="Trail"
       variants={VARIANTS}
-      rules="Drag from 1 to draw a single path through every cell, passing the numbers in order and finishing on the last one. Drag back, or tap the path, to rewind."
       onHint={hint}
       tools={
         <ToolButton
